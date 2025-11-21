@@ -1,0 +1,131 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User model - stores authenticated users from SSO
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  avatar    String?
+
+  // User attributes for access control
+  brand     String   // VF Brand
+  region    String   // Geographic region
+  role      String   // user, admin
+
+  // Relationships
+  conversations Conversation[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Use Case model - predefined AI assistant configurations
+model UseCase {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  icon        String
+
+  // Data sources and tools associated with this use case
+  dataSources String[] // JSON array stored as text
+  tools       String[] // JSON array stored as text
+
+  // Access control
+  allowedBrands  String[]  // Which brands can access
+  allowedRoles   String[]  // Which roles can access
+  allowedRegions String[]  // Which regions can access
+
+  // Relationships
+  conversations Conversation[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Conversation model - stores chat sessions
+model Conversation {
+  id        String   @id @default(cuid())
+
+  // User and use case references
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  useCaseId String?
+  useCase   UseCase? @relation(fields: [useCaseId], references: [id], onDelete: SetNull)
+
+  // Metadata
+  title     String   @default("New Conversation")
+
+  // Relationships
+  messages  Message[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([useCaseId])
+}
+
+// Message model - stores individual messages in conversations
+model Message {
+  id              String   @id @default(cuid())
+
+  // Conversation reference
+  conversationId  String
+  conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  // Message content
+  role            String   // "user" or "assistant"
+  content         String
+
+  // Metadata for streaming and orchestration
+  streaming       Boolean  @default(false)
+  orchestratorId  String?  // Reference to orchestrator job ID
+  metadata        String?  // JSON metadata
+
+  createdAt DateTime @default(now())
+
+  @@index([conversationId])
+}
+
+// Use Case Permissions model - granular access control
+model UseCasePermission {
+  id          String   @id @default(cuid())
+
+  useCaseId   String
+  useCase     UseCase  @relation("UseCasePermissions", fields: [useCaseId], references: [id], onDelete: Cascade)
+
+  // Permission criteria
+  brand       String?  // null means all brands
+  role        String?  // null means all roles
+  region      String?  // null means all regions
+
+  // Permission grants
+  canAccess   Boolean  @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([useCaseId, brand, role, region])
+}
+
+// Session model - for tracking user sessions
+model Session {
+  id        String   @id @default(cuid())
+
+  userId    String
+  token     String   @unique
+
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([token])
+}
