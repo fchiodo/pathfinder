@@ -13,7 +13,6 @@ export const ThemeContext = createContext<ThemeContextType | undefined>(undefine
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>('light')
-  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
     try {
@@ -25,7 +24,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error('Error initializing theme:', error)
     }
-    setMounted(true)
   }, [])
 
   const toggleTheme = () => {

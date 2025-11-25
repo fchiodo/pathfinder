@@ -2,17 +2,21 @@
 
 import React from 'react'
 import { useChat } from '@/hooks'
+import { useSidebar } from '@/context'
 
 export function Sidebar() {
   const { conversations, currentConversation, setCurrentConversation, deleteConversation } =
     useChat()
+  const { isOpen } = useSidebar()
 
   const handleNewChat = () => {
     setCurrentConversation(null)
   }
 
   return (
-    <aside className="flex w-[280px] flex-none flex-col bg-background-dark border-r border-solid border-surface-dark">
+    <aside className={`flex flex-col bg-background-dark border-r border-solid border-surface-dark transition-all duration-300 ease-in-out ${
+      isOpen ? 'w-[280px] flex-none' : 'w-0 overflow-hidden'
+    }`}>
       <div className="flex h-full flex-col justify-between p-4">
         {/* Top Section */}
         <div className="flex flex-col gap-4">

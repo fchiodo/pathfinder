@@ -1,12 +1,14 @@
 'use client'
 
-import { ThemeProvider, ChatProvider } from '@/context'
+import { ThemeProvider, ChatProvider, SidebarProvider } from '@/context'
 import { ReactNode } from 'react'
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider>
-      <ChatProvider>{children}</ChatProvider>
+      <ChatProvider>
+        <SidebarProvider>{children}</SidebarProvider>
+      </ChatProvider>
     </ThemeProvider>
   )
 }

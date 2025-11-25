@@ -12,6 +12,7 @@ export interface UseCase {
   name: string
   description: string
   icon: string
+  functions: string[]
   dataSources: string[]
   tools: string[]
   brand?: string
